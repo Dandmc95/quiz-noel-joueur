@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1433">
+<meta name="robots" content="noindex">
+<title>Grand Quiz · joueur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0b1433;--night-2:#13204a;--panel:#18285a;--line:#2c3f7a;--gold:#f3c34f;--red:#e0384f;--green:#2fbf86;--blue:#3b82f6;--ink:#f4f1e8;--muted:#a9b3d6;
+  --display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--night-2) 0%,var(--night) 65%) fixed,var(--night);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand{white-space:nowrap;font-family:var(--display);font-weight:900;font-size:1.25rem;letter-spacing:.02em;color:var(--gold);flex:1}
+.me{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-weight:800}
+.me .sc{background:var(--gold);color:#1a1405;border-radius:999px;padding:0 9px;font-size:.9rem}
+.me button{background:none;color:var(--muted);font-size:.8rem;padding:2px 6px;text-decoration:underline}
+main{flex:1;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:800}
+h1{font-family:var(--display);font-weight:900;font-size:2.4rem;line-height:1;margin:0}
+.q{font-size:1.25rem;font-weight:800;line-height:1.3;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.big{font-size:3.4rem;line-height:1}
+.muted{color:var(--muted)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.names button{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 10px;font-weight:800;font-size:1.1rem}
+.names button:active{border-color:var(--gold)}
+.ch{display:grid;gap:10px}
+.ch button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:14px;font-weight:700;font-size:1.05rem;min-height:64px}
+.ch button b{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:1.4rem;color:#fff}
+.ch button:nth-child(1) b{background:var(--red)} .ch button:nth-child(2) b{background:var(--blue)} .ch button:nth-child(3) b{background:#d29a17} .ch button:nth-child(4) b{background:var(--green)}
+.ch button.sel{border-color:var(--gold);background:#2a3a73}
+.ch button.good{border-color:var(--green);background:rgba(47,191,134,.22)}
+.ch button.bad{border-color:var(--red);background:rgba(224,56,79,.18)}
+.ch button[disabled]{cursor:default}
+.ch button[disabled]:not(.good):not(.bad):not(.sel){opacity:.55}
+.buzz{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 30%,#ff6a7d,var(--red) 55%,#9e1a2c);box-shadow:0 14px 0 #7a1222,0 24px 40px rgba(0,0,0,.5);
+  font-family:var(--display);font-weight:900;font-size:3.2rem;color:#fff;letter-spacing:.04em;text-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.buzz:active{transform:translateY(10px);box-shadow:0 4px 0 #7a1222,0 10px 20px rgba(0,0,0,.5)}
+.buzz[disabled]{background:radial-gradient(circle at 38% 30%,#6a7397,#3a4570 60%,#262e52);box-shadow:0 6px 0 #181e3a;transform:translateY(8px);font-size:2rem}
+.rank{font-family:var(--display);font-weight:900;font-size:4.5rem;line-height:1;color:var(--gold)}
+.txt{display:flex;flex-direction:column;gap:10px}
+.txt input{font:inherit;font-size:1.2rem;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--night);color:var(--ink);width:100%}
+.txt input:focus{outline:none;border-color:var(--gold)}
+.btn{background:var(--gold);color:#1a1405;font-weight:800;padding:14px 22px;border-radius:14px;font-size:1.1rem;box-shadow:0 5px 0 #a9811f}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a9811f}
+.sent{color:var(--green);font-weight:800}
+.verdict{border-radius:16px;padding:14px;text-align:center;font-weight:800;font-size:1.15rem}
+.verdict.ok{background:rgba(47,191,134,.2);border:2px solid var(--green)} .verdict.ko{background:rgba(224,56,79,.16);border:2px solid var(--red)} .verdict.nn{background:var(--panel);border:2px solid var(--line)}
+.verdict small{display:block;font-weight:600;color:var(--muted);font-size:.9rem;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
+.grid button{aspect-ratio:1;border-radius:10px;background:var(--panel);border:2px solid var(--line);font-family:var(--display);font-weight:900;font-size:1.3rem}
+.grid button[disabled]{opacity:.15}
+.grid button:not([disabled]):active{border-color:var(--gold);background:#2a3a73}
+.status{font-size:.8rem;color:var(--muted);text-align:center;margin-top:12px}
+.status.bad{color:var(--red)}
+.codeform{display:flex;gap:8px}
+.codeform input{flex:1;min-width:0;font:inherit;font-size:1.6rem;text-transform:uppercase;letter-spacing:.3em;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--night);color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){ .pop{animation:pop .35s ease-out} @keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}} }
+</style>
+</head>
+<body>
+<header><div class="brand">★ Grand Quiz</div><div class="me" id="me" hidden></div></header>
+<main id="app"><div class="center"><div class="big">🎄</div><p class="muted">Connexion…</p></div></main>
+<div class="status" id="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const P=new URLSearchParams(location.search);
+let CODE=(P.get("c")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,6);
+const BURL=P.get("bu")||BROKERS[Math.min(+P.get("b")||0,BROKERS.length-1)];
+const app=document.getElementById("app"), meEl=document.getElementById("me"), statusEl=document.getElementById("status");
+let ST=null, client=null, NAME="", draft="", lastKey="";
+const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=n=>(n||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function mine(key){ try{ return JSON.parse(ls("gqnp-"+CODE+"-"+key)||"null"); }catch(e){ return null; } }
+function setMine(key,v){ ls("gqnp-"+CODE+"-"+key,JSON.stringify(v)); }
+function status(t,bad){ statusEl.textContent=t; statusEl.className="status"+(bad?" bad":""); }
+function vib(ms){ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){} }
+function send(m){ if(!client||!client.connected){ status("Pas connecté, nouvel essai…",true); return false; } client.publish("gqn-noel/"+CODE+"/in",JSON.stringify(Object.assign({name:NAME},m)),{qos:1}); return true; }
+
+function askCode(){
+  app.innerHTML=`<div class="center"><div class="big">📺</div><h1>Code de la partie</h1><p class="muted">Il est affiché sur la TV, dans le panneau « Téléphones ».</p>
+  <form class="codeform" id="cf"><input id="ci" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="Code de la partie"><button class="btn" type="submit">OK</button></form></div>`;
+  document.getElementById("cf").onsubmit=e=>{ e.preventDefault(); const v=document.getElementById("ci").value.toUpperCase().replace(/[^A-Z]/g,""); if(v.length>=4){ CODE=v; const u=new URL(location.href); u.searchParams.set("c",v); history.replaceState(null,"",u); connect(); } };
+}
+function connect(){
+  if(!CODE) return askCode();
+  if(typeof mqtt==="undefined"){ status("Impossible de charger le jeu. Vérifie internet puis recharge la page.",true); return; }
+  NAME=ls("gqnp-"+CODE+"-name")||"";
+  status("Connexion…");
+  client=mqtt.connect(BURL,{clientId:"ph-"+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:30});
+  client.on("connect",()=>{ status(""); client.subscribe("gqn-noel/"+CODE+"/state",{qos:1}); if(NAME) send({t:"hi"}); });
+  client.on("reconnect",()=>status("Reconnexion…",true));
+  client.on("offline",()=>status("Hors ligne, reconnexion…",true));
+  client.on("message",(t,buf)=>{ try{ ST=JSON.parse(buf.toString()); }catch(e){ return; } render(); });
+  setTimeout(()=>{ if(!ST) app.innerHTML=`<div class="center"><div class="big">⏳</div><p class="muted">J'attends la TV… Vérifie le code <b>${esc(CODE)}</b> et que les téléphones sont activés sur la TV.</p><button class="btn" type="button" onclick="ls('gqnp-x',null);location.search=''">Changer de code</button></div>`; },6000);
+  setInterval(()=>{ if(NAME&&client&&client.connected) send({t:"hi"}); },20000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&client&&!client.connected) client.reconnect(); });
+}
+function pickName(){
+  const ps=(ST&&ST.players)||[];
+  meEl.hidden=true;
+  app.innerHTML=`<div class="center" style="justify-content:flex-start"><span class="eyebrow">Bienvenue !</span><h1>Qui es-tu ?</h1><div class="names" style="width:100%">${ps.map((n,i)=>`<button type="button" data-n="${i}">${esc(n)}</button>`).join("")}</div></div>`;
+  app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ NAME=ps[+b.dataset.n]; ls("gqnp-"+CODE+"-name",NAME); vib(30); send({t:"hi"}); render(); });
+}
+function header(){
+  const sc=ST.sc&&NAME in ST.sc?ST.sc[NAME]:null;
+  meEl.hidden=false; meEl.innerHTML=`<span>${esc(NAME)}</span>${sc!=null?`<span class="sc">${sc} pt${sc>1?"s":""}</span>`:""}<button type="button" id="chg">changer</button>`;
+  document.getElementById("chg").onclick=()=>{ if(confirm("Changer de joueur ?")){ NAME=""; ls("gqnp-"+CODE+"-name",null); render(); } };
+}
+function render(){
+  if(!ST) return;
+  if(ST.mode==="off"){ meEl.hidden=true; app.innerHTML=`<div class="center"><div class="big">🎁</div><h1>Partie terminée</h1><p class="muted">Les téléphones ont été désactivés sur la TV. Merci d'avoir joué !</p></div>`; return; }
+  if(!NAME||!(ST.players||[]).some(p=>norm(p)===norm(NAME))) return pickName();
+  header();
+  if(ST.key!==lastKey){ draft=""; lastKey=ST.key; }
+  const elig=!ST.eligible||ST.eligible.includes(NAME);
+  const head=`<span class="eyebrow">${esc(ST.title||"")}${ST.num?` · Q${ST.num}`:""}</span>${ST.q?`<p class="q">${esc(ST.q)}</p>`:""}`;
+  if(ST.mode==="qcm"){
+    const my=mine(ST.key);
+    let verdict="";
+    if(ST.rev){ verdict = my==null?`<div class="verdict nn">Pas de réponse cette fois.<small>Réponse : ${esc(ST.a)}</small></div>`: my===ST.ok?`<div class="verdict ok pop">🎉 Bonne réponse ! +${ST.pts}</div>`:`<div class="verdict ko pop">Raté !<small>Réponse : ${esc(ST.a)}</small></div>`; if(lastV!==ST.key){ lastV=ST.key; vib(my===ST.ok?[40,60,40]:120); } }
+    app.innerHTML=`${head}<div class="ch">${ST.c.map((c,k)=>`<button type="button" data-c="${k}" class="${ST.rev?(k===ST.ok?"good":k===my?"bad":""):(k===my?"sel":"")}" ${ST.rev?"disabled":""}><b>${"ABCD"[k]}</b><span>${esc(c)}</span></button>`).join("")}</div>
+      ${ST.rev?verdict:`<p class="${my!=null?"sent":"muted"}" style="text-align:center;margin:0">${my!=null?"✓ Réponse envoyée. Tu peux changer d'avis jusqu'à la révélation.":"Touche ta réponse."}</p>`}`;
+    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.c; if(send({t:"ans",key:ST.key,c:k})){ setMine(ST.key,k); vib(25); render(); } });
+    return;
+  }
+  if(ST.mode==="text"){
+    const my=mine(ST.key);
+    if(ST.rev){ app.innerHTML=`${head}<div class="verdict nn pop">Réponse : ${esc(ST.a)}<small>${my?`Toi : « ${esc(my)} ». L'animateur valide les points.`:"Tu n'as rien envoyé."}</small></div>`; return; }
+    const focused=document.activeElement&&document.activeElement.id==="ti";
+    if(focused) { const s=document.getElementById("sentl"); if(s) s.innerHTML=my?`✓ Envoyé : « ${esc(my)} »`:""; return; }
+    app.innerHTML=`${head}<form class="txt" id="tf"><input id="ti" maxlength="80" autocomplete="off" placeholder="Ta réponse" value="${esc(draft||my||"")}" aria-label="Ta réponse"><button class="btn" type="submit">Envoyer</button><p class="sent" id="sentl" style="margin:0;text-align:center">${my?`✓ Envoyé : « ${esc(my)} »`:""}</p></form>`;
+    const ti=document.getElementById("ti"); ti.oninput=()=>{ draft=ti.value; };
+    document.getElementById("tf").onsubmit=e=>{ e.preventDefault(); const v=ti.value.trim().slice(0,80); if(send({t:"txt",key:ST.key,v})){ setMine(ST.key,v); draft=v; vib(25); ti.blur(); render(); } };
+    return;
+  }
+  if(ST.mode==="buzz"){
+    if(!elig){ app.innerHTML=`<div class="center"><div class="big">🍿</div>${head}<p class="muted">Seuls les finalistes buzzent. Encourage-les !</p></div>`; return; }
+    const pos=(ST.buzz||[]).indexOf(NAME);
+    if(ST.rev){ app.innerHTML=`${head}<div class="verdict nn pop">Réponse : ${esc(ST.a)}</div>`; return; }
+    if(pos>=0){ app.innerHTML=`<div class="center">${head}<div class="rank pop">${pos+1}${pos?"ᵉ":"ᵉʳ"}</div><p>${pos===0?"Tu as buzzé en premier ! Réponds à voix haute 🎤":`Tu as buzzé en ${pos+1}ᵉ position.`}</p>${pos?`<p class="muted">Premier : ${esc(ST.buzz[0])}</p>`:""}</div>`; return; }
+    app.innerHTML=`<div class="center">${head}${ST.hint?`<p class="muted" style="margin:0">${esc(ST.hint)}</p>`:""}<button class="buzz" type="button" id="bz">BUZZ !</button>${ST.buzz&&ST.buzz.length?`<p class="muted">${esc(ST.buzz[0])} a déjà buzzé.</p>`:""}</div>`;
+    const bz=document.getElementById("bz");
+    bz.addEventListener("pointerdown",e=>{ e.preventDefault(); if(bz.disabled) return; if(send({t:"buzz",key:ST.key})){ bz.disabled=true; bz.textContent="Envoyé…"; vib(80); } },{passive:false});
+    return;
+  }
+  if(ST.mode==="pick"){
+    if(!elig){ app.innerHTML=`<div class="center"><div class="big">🎯</div><p class="q">${esc(ST.msg||"")}</p></div>`; return; }
+    app.innerHTML=`<div class="center" style="justify-content:flex-start"><span class="eyebrow">Finale</span><h1>À toi !</h1><p class="muted" style="margin:0">Choisis ta case.</p><div class="grid">${ST.cells.map((u,k)=>`<button type="button" data-k="${k}" ${u?"":"disabled"} aria-label="Case ${k+1}">${k+1}</button>`).join("")}</div></div>`;
+    app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ if(send({t:"pick",key:ST.key,k:+b.dataset.k})){ vib(40); app.querySelectorAll("[data-k]").forEach(x=>x.disabled=true); } });
+    return;
+  }
+  app.innerHTML=`<div class="center"><div class="big">📺</div><p class="q">${esc(ST.msg||"Regarde la TV !")}</p></div>`;
+}
+let lastV="";
+connect();
+</script>
+</body>
+</html>
