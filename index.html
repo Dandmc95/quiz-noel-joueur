@@ -19,8 +19,8 @@ body{background:radial-gradient(120% 80% at 50% 0%,var(--night-2) 0%,var(--night
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .brand{white-space:nowrap;font-family:var(--display);font-weight:900;font-size:1.25rem;letter-spacing:.02em;color:var(--gold);flex:1}
-.me{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-weight:800}
-.me .sc{background:var(--gold);color:#1a1405;border-radius:999px;padding:0 9px;font-size:.9rem}
+.me{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 4px;font-weight:800}
+.me .sc{white-space:nowrap;background:var(--gold);color:#1a1405;border-radius:999px;padding:0 9px;font-size:.9rem}
 .me button{background:none;color:var(--muted);font-size:.8rem;padding:2px 6px;text-decoration:underline}
 main{flex:1;display:flex;flex-direction:column;gap:14px}
 .eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:800}
@@ -33,6 +33,14 @@ h1{font-family:var(--display);font-weight:900;font-size:2.4rem;line-height:1;mar
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .names button{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 10px;font-weight:800;font-size:1.1rem}
 .names button:active{border-color:var(--gold)}
+.names button{display:flex;flex-direction:column;align-items:center;gap:8px}
+.av{display:inline-grid;place-items:center;flex:none;border-radius:10px;border:2px solid var(--gold);background:var(--night);object-fit:cover;width:28px;height:28px}
+.av.sm{width:26px;height:26px;border-radius:50%} .me .av{border-width:1.5px}
+.av.md{width:64px;height:64px;border-radius:14px}
+.av.lg{width:96px;height:96px;border-radius:18px;border-width:3px}
+.av.xl{width:min(46vw,180px);height:min(46vw,180px);border-radius:26px;border-width:4px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.av.ini{background:#2a3a73;color:var(--gold);font-family:var(--display);font-weight:900}
+.av.md.ini{font-size:2rem} .av.lg.ini{font-size:3rem} .av.xl.ini{font-size:5rem}
 .ch{display:grid;gap:10px}
 .ch button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:14px;font-weight:700;font-size:1.05rem;min-height:64px}
 .ch button b{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:1.4rem;color:#fff}
@@ -78,6 +86,8 @@ const P=new URLSearchParams(location.search);
 let CODE=(P.get("c")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,6);
 const BURL=P.get("bu")||BROKERS[Math.min(+P.get("b")||0,BROKERS.length-1)];
 const app=document.getElementById("app"), meEl=document.getElementById("me"), statusEl=document.getElementById("status");
+const AV={}; let avT=null;
+function av(n,cls){ const u=AV[norm(n)]; return u?`<img class="av ${cls||""}" src="${esc(u)}" alt="">`:`<span class="av ini ${cls||""}">${esc((n||"?").trim().charAt(0).toUpperCase())}</span>`; }
 let ST=null, client=null, NAME="", draft="", lastKey="";
 const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -99,10 +109,12 @@ function connect(){
   NAME=ls("gqnp-"+CODE+"-name")||"";
   status("Connexion…");
   client=mqtt.connect(BURL,{clientId:"ph-"+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:30});
-  client.on("connect",()=>{ status(""); client.subscribe("gqn-noel/"+CODE+"/state",{qos:1}); if(NAME) send({t:"hi"}); });
+  client.on("connect",()=>{ status(""); client.subscribe(["gqn-noel/"+CODE+"/state","gqn-noel/"+CODE+"/av/+"],{qos:1}); if(NAME) send({t:"hi"}); });
   client.on("reconnect",()=>status("Reconnexion…",true));
   client.on("offline",()=>status("Hors ligne, reconnexion…",true));
-  client.on("message",(t,buf)=>{ try{ ST=JSON.parse(buf.toString()); }catch(e){ return; } render(); });
+  client.on("message",(t,buf)=>{ let m; try{ m=JSON.parse(buf.toString()); }catch(e){ return; }
+    if(t.endsWith("/state")){ ST=m; render(); return; }
+    if(m&&typeof m.n==="string"&&typeof m.u==="string"&&/^data:image\/(svg\+xml|png)[;,]/.test(m.u)){ AV[norm(m.n)]=m.u; clearTimeout(avT); avT=setTimeout(()=>{ if(!document.activeElement||document.activeElement.id!=="ti") render(); },120); } });
   setTimeout(()=>{ if(!ST) app.innerHTML=`<div class="center"><div class="big">⏳</div><p class="muted">J'attends la TV… Vérifie le code <b>${esc(CODE)}</b> et que les téléphones sont activés sur la TV.</p><button class="btn" type="button" onclick="ls('gqnp-x',null);location.search=''">Changer de code</button></div>`; },6000);
   setInterval(()=>{ if(NAME&&client&&client.connected) send({t:"hi"}); },20000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&client&&!client.connected) client.reconnect(); });
@@ -110,12 +122,12 @@ function connect(){
 function pickName(){
   const ps=(ST&&ST.players)||[];
   meEl.hidden=true;
-  app.innerHTML=`<div class="center" style="justify-content:flex-start"><span class="eyebrow">Bienvenue !</span><h1>Qui es-tu ?</h1><div class="names" style="width:100%">${ps.map((n,i)=>`<button type="button" data-n="${i}">${esc(n)}</button>`).join("")}</div></div>`;
+  app.innerHTML=`<div class="center" style="justify-content:flex-start"><span class="eyebrow">Bienvenue !</span><h1>Qui es-tu ?</h1><div class="names" style="width:100%">${ps.map((n,i)=>`<button type="button" data-n="${i}">${av(n,"md")}<span>${esc(n)}</span></button>`).join("")}</div></div>`;
   app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ NAME=ps[+b.dataset.n]; ls("gqnp-"+CODE+"-name",NAME); vib(30); send({t:"hi"}); render(); });
 }
 function header(){
   const sc=ST.sc&&NAME in ST.sc?ST.sc[NAME]:null;
-  meEl.hidden=false; meEl.innerHTML=`<span>${esc(NAME)}</span>${sc!=null?`<span class="sc">${sc} pt${sc>1?"s":""}</span>`:""}<button type="button" id="chg">changer</button>`;
+  meEl.hidden=false; meEl.innerHTML=`${av(NAME,"sm")}<span>${esc(NAME)}</span>${sc!=null?`<span class="sc">${sc} pt${sc>1?"s":""}</span>`:""}<button type="button" id="chg">changer</button>`;
   document.getElementById("chg").onclick=()=>{ if(confirm("Changer de joueur ?")){ NAME=""; ls("gqnp-"+CODE+"-name",null); render(); } };
 }
 function render(){
@@ -149,7 +161,7 @@ function render(){
     if(!elig){ app.innerHTML=`<div class="center"><div class="big">🍿</div>${head}<p class="muted">Seuls les finalistes buzzent. Encourage-les !</p></div>`; return; }
     const pos=(ST.buzz||[]).indexOf(NAME);
     if(ST.rev){ app.innerHTML=`${head}<div class="verdict nn pop">Réponse : ${esc(ST.a)}</div>`; return; }
-    if(pos>=0){ app.innerHTML=`<div class="center">${head}<div class="rank pop">${pos+1}${pos?"ᵉ":"ᵉʳ"}</div><p>${pos===0?"Tu as buzzé en premier ! Réponds à voix haute 🎤":`Tu as buzzé en ${pos+1}ᵉ position.`}</p>${pos?`<p class="muted">Premier : ${esc(ST.buzz[0])}</p>`:""}</div>`; return; }
+    if(pos>=0){ app.innerHTML=`<div class="center">${head}${av(NAME,"lg")}<div class="rank pop">${pos+1}${pos?"ᵉ":"ᵉʳ"}</div><p>${pos===0?"Tu as buzzé en premier ! Réponds à voix haute 🎤":`Tu as buzzé en ${pos+1}ᵉ position.`}</p>${pos?`<p class="muted" style="display:flex;align-items:center;gap:8px">Premier : ${av(ST.buzz[0],"sm")}${esc(ST.buzz[0])}</p>`:""}</div>`; return; }
     app.innerHTML=`<div class="center">${head}${ST.hint?`<p class="muted" style="margin:0">${esc(ST.hint)}</p>`:""}<button class="buzz" type="button" id="bz">BUZZ !</button>${ST.buzz&&ST.buzz.length?`<p class="muted">${esc(ST.buzz[0])} a déjà buzzé.</p>`:""}</div>`;
     const bz=document.getElementById("bz");
     bz.addEventListener("pointerdown",e=>{ e.preventDefault(); if(bz.disabled) return; if(send({t:"buzz",key:ST.key})){ bz.disabled=true; bz.textContent="Envoyé…"; vib(80); } },{passive:false});
@@ -161,7 +173,7 @@ function render(){
     app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ if(send({t:"pick",key:ST.key,k:+b.dataset.k})){ vib(40); app.querySelectorAll("[data-k]").forEach(x=>x.disabled=true); } });
     return;
   }
-  app.innerHTML=`<div class="center"><div class="big">📺</div><p class="q">${esc(ST.msg||"Regarde la TV !")}</p></div>`;
+  app.innerHTML=`<div class="center">${av(NAME,"xl")}<p class="q">${esc(ST.msg||"Regarde la TV !")}</p><p class="muted" style="margin:0">📺 Regarde la TV</p></div>`;
 }
 let lastV="";
 connect();
