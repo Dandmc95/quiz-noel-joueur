@@ -81,7 +81,7 @@ h1{font-family:var(--display);font-weight:900;font-size:2.4rem;line-height:1;mar
 <div class="status" id="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 const P=new URLSearchParams(location.search);
 let CODE=(P.get("c")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,6);
 const BURL=P.get("bu")||BROKERS[Math.min(+P.get("b")||0,BROKERS.length-1)];
