@@ -81,7 +81,7 @@ h1{font-family:var(--display);font-weight:900;font-size:2.4rem;line-height:1;mar
 <div class="status" id="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
-const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt","wss://public.cloud.shiftr.io:443","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 const P=new URLSearchParams(location.search);
 let CODE=(P.get("c")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,6);
 const BURL=P.get("bu")||BROKERS[Math.min(+P.get("b")||0,BROKERS.length-1)];
@@ -108,7 +108,8 @@ function connect(){
   if(typeof mqtt==="undefined"){ status("Impossible de charger le jeu. Vérifie internet puis recharge la page.",true); return; }
   NAME=ls("gqnp-"+CODE+"-name")||"";
   status("Connexion…");
-  client=mqtt.connect(BURL,{clientId:"ph-"+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:30});
+  const o={clientId:"ph-"+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:30}; if(/shiftr\.io/.test(BURL)){ o.username="public"; o.password="public"; }
+  client=mqtt.connect(BURL,o);
   client.on("connect",()=>{ status(""); client.subscribe(["gqn-noel/"+CODE+"/state","gqn-noel/"+CODE+"/av/+"],{qos:1}); if(NAME) send({t:"hi"}); });
   client.on("reconnect",()=>status("Reconnexion…",true));
   client.on("offline",()=>status("Hors ligne, reconnexion…",true));
