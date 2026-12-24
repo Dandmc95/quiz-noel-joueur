@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test des relais</title>
+<style>body{font:17px system-ui,sans-serif;background:#0d1838;color:#f4f1ea;margin:0;padding:20px;max-width:640px}h1{color:#f2c14e;font-size:24px}li{margin:10px 0;padding:12px;border-radius:10px;background:#16224a;list-style:none}ul{padding:0}.ok{color:#5be38a;font-weight:700}.ko{color:#ff7a7a;font-weight:700}small{color:#aab3d0;display:block;margin-top:4px;word-break:break-all}#info{color:#aab3d0;font-size:14px}</style>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script></head><body>
+<h1>🔧 Test des relais du quiz</h1><p>Ouvre cette page sur l'ordinateur de la TV, puis fais une capture d'écran du résultat.</p>
+<ul id="r"></ul><p id="info"></p>
+<script>
+const B=["wss://broker.emqx.io:8084/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt","wss://public.cloud.shiftr.io:443","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+const ul=document.getElementById("r");
+document.getElementById("info").textContent="Navigateur : "+navigator.userAgent;
+function line(t){const li=document.createElement("li");li.innerHTML=t;ul.appendChild(li);return li;}
+async function web(){const li=line("Internet (site web normal)… <small>test</small>");try{const t=performance.now();await fetch("https://cdn.jsdelivr.net/npm/mqtt@5.10.1/package.json",{cache:"no-store"});li.innerHTML=`Internet : <span class="ok">OK</span> <small>${Math.round(performance.now()-t)} ms</small>`;}catch(e){li.innerHTML=`Internet : <span class="ko">ÉCHEC</span><small>${e}</small>`;}}
+function one(u,i){return new Promise(done=>{const li=line(`Relais ${i+1} : en cours… <small>${u}</small>`);
+ if(typeof mqtt==="undefined"){li.innerHTML=`Relais ${i+1} : <span class="ko">module non chargé</span><small>${u}</small>`;return done();}
+ const o={clientId:"t-"+Math.random().toString(16).slice(2,10),connectTimeout:8000,reconnectPeriod:0};if(/shiftr/.test(u)){o.username="public";o.password="public";}
+ const t0=performance.now(),tp="gqn-noel/test/"+o.clientId;let fin=false,last="délai dépassé";
+ const end=(ok,msg)=>{if(fin)return;fin=true;try{c.end(true)}catch(e){}li.innerHTML=`Relais ${i+1} : ${ok?'<span class="ok">OK</span>':'<span class="ko">ÉCHEC</span>'} ${msg||""}<small>${u}</small>`;done();};
+ const c=mqtt.connect(u,o);
+ c.on("connect",()=>{c.subscribe(tp,()=>c.publish(tp,"x"));});
+ c.on("message",()=>end(true,Math.round(performance.now()-t0)+" ms"));
+ c.on("error",e=>{last=e&&e.message||String(e);});c.on("close",()=>{if(!fin)last=last==="délai dépassé"?"connexion refusée ou coupée":last;});
+ setTimeout(()=>end(false,"("+last+")"),10000);});}
+(async()=>{await web();await Promise.all(B.map(one));line("Test terminé ✅");})();
+</script></body></html>
